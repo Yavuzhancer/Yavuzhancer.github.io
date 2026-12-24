@@ -12,7 +12,7 @@ function terminal(){
   'about.txt':'Yavuz Hançer • Software Engineer, Delft\nTU Delft graduate working on cloud backend services at Crystalloids. Outside work I climb, take photos and make music.',
   'skills.txt':'Java, Python, TypeScript, SQL, C++\nSpring, React, Google Cloud, Docker, PostgreSQL',
   'experience.txt':work.map(([name,role])=>name+' — '+role).join('\n'),
-  'contact.txt':'github.com/Yavuzhancer\nlinkedin.com/in/yavuzhancer',
+  'contact.txt':contactEmail+'\ngithub.com/Yavuzhancer\nlinkedin.com/in/yavuzhancer',
   ...Object.fromEntries(disks.map(([id,name,, ,stack,copy])=>['projects/'+id+'.txt',[name,stack,copy].join('\n')]))
  }
  const names=dir=>dir==='projects'?disks.map(d=>d[0]+'.txt'):['projects/',...Object.keys(pages).filter(p=>!p.includes('/'))]

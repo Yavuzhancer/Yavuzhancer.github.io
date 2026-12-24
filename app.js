@@ -1,4 +1,5 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const contactEmail='yavuzhancer03@gmail.com'
 const repo='https://github.com/Yavuzhancer'
 const work=[
  ['Crystalloids','Cloud Backend Engineer Trainee · Nov 2026 – present','I develop backend services on Google Cloud for client contact databases.'],
@@ -154,7 +155,27 @@ function action(id){
  const [title,icon]=apps[id]||[]
  if(id==='experience')panel(id,title,icon,work.map(([name,role,text])=>'<article><h3>'+name+'</h3><small>'+role+'</small><p>'+text+'</p></article>').join(''))
  if(id==='education')panel(id,title,icon,'<h2>TU Delft</h2><small>BSc Computer Science and Engineering · 2022–2026</small><p>For my thesis, I studied whether a reinforcement learning agent trained on EUR/USD could transfer what it learned to GBP/USD.</p><h3>Üsküdar American Academy</h3>International Baccalaureate · Istanbul · 2017–2022')
- if(id==='contact')panel(id,title,icon,'<h2>Get in touch</h2><p>Based in Delft, Netherlands.</p><a target="_blank" rel="noopener" href="https://www.linkedin.com/in/yavuzhancer/">LinkedIn ↗</a> &nbsp; <a target="_blank" rel="noopener" href="'+repo+'">GitHub ↗</a>')
+ if(id==='contact'){
+  const w=panel(id,title,icon,`<h2>Get in touch</h2><p>Based in Delft, Netherlands.</p>
+   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0">
+    <a style="overflow-wrap:anywhere" href="mailto:${contactEmail}">${contactEmail}</a>
+    <button class="raised copyEmail">Copy email</button>
+   </div>
+   <a target="_blank" rel="noopener" href="https://www.linkedin.com/in/yavuzhancer/">LinkedIn ↗</a> &nbsp;
+   <a target="_blank" rel="noopener" href="${repo}">GitHub ↗</a>`)
+  w.querySelector('.copyEmail').onclick=async()=>{
+   try{
+    await navigator.clipboard.writeText(contactEmail)
+    toast('Email address copied')
+   }catch{
+    const range=document.createRange()
+    range.selectNodeContents(w.querySelector('a[href^="mailto:"]'))
+    const selection=window.getSelection()
+    selection.removeAllRanges();selection.addRange(range)
+    toast('Email selected. Use your device’s Copy command.')
+   }
+  }
+ }
 
 }
 const town=$('#town'),street=$('#street'),player=$('#player'),ctx=player.getContext('2d')
