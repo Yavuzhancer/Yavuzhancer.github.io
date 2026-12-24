@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YavuzOS • Yavuz Hançer — Software Engineer</title>
-<meta name="description" content="Explore Yavuz Hançer’s software projects on a pixel-art walk through Delft.">
-<link rel="icon" href="pc.webp"><link rel="stylesheet" href="style.css"></head>
+<meta name="description" content="Explore Yavuz Hançer’s software projects in a retro desktop with a searchable project library.">
+<link rel="icon" href="pc.webp"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="os.css"></head>
 <body>
 <main id="desktop">
 <nav id="shortcuts" aria-label="Desktop"></nav>
@@ -19,4 +19,18 @@
 <div id="toast" role="status" hidden></div>
 <nav id="menu" class="raised" hidden aria-label="Start menu"></nav>
 <footer><button id="start" class="raised" aria-expanded="false"><img src="pc.webp" alt="">Start</button><div id="tasks"></div><button id="sound" title="Toggle sound" aria-label="Sound" aria-pressed="false">♫</button><time title="Delft • Europe/Amsterdam"></time></footer>
-<script src="app.js"></script></body></html>
+<dialog id="boot" open aria-label="YavuzOS startup">
+<div class="bootcenter">
+<button id="mascot" aria-label="Wake the computer">
+<svg viewBox="0 0 42 39" shape-rendering="crispEdges">
+<path fill="#8980ae" d="M5 4h33v25H26v4h12v5H4v-5h12v-4H5z"/>
+<path fill="#fbe8ca" d="M3 2h34v25H3zM2 32h34v4H2z"/>
+<path fill="#b9a2c2" d="M5 4h30v20H5zM17 27h7v5h-7z"/>
+<path fill="#141736" d="M7 6h26v16H7zM22 33h10v2H22z"/>
+<path fill="#56f4c0" d="M13 10h3v5h-3zM24 10h3v5h-3zM16 16h2v2h-2zM18 18h4v2h-4zM22 16h2v2h-2zM31 25h3v1h-3z"/>
+</svg></button>
+<h2>Yavuz<span>OS</span></h2>
+<div class="rainbow"></div><div id="startup" aria-live="polite">Checking memory…</div>
+<div class="meter"><div></div></div>
+</div><button id="skip">Skip startup ↵</button></dialog>
+<script src="app.js"></script><script src="library.js"></script><script src="shell.js"></script><script src="hobbies.js"></script><script src="extras.js"></script></body></html>

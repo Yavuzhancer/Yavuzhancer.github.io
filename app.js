@@ -20,7 +20,7 @@ for(const [id,[title,icon]] of Object.entries(apps)){
  if($('#shortcuts').childElementCount<5)$('#shortcuts').insertAdjacentHTML('beforeend',html)
 }
 const icons=['M5 2h10l4 4v16H5z M12 7v10m-4-4 4 4 4-4','M2 7h20v14H2z M8 7V3h8v4','M4 5l7 7-7 7m9 0h8']
-const bio='<div class="bio"><div class="portrait">'+img('yavuz')+'</div><div><h1>Yavuz Hançer</h1><p>Software Engineer</p>⌖ Delft, NL</div></div><div class="actions">'+['LinkedIn','Experience','GitHub'].map((l,i)=>'<button class="raised" data-action="'+['cv','experience','github'][i]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="'+icons[i]+'"/></svg>'+l+'</button>').join('')+'</div>'
+const bio='<div class="bio"><div class="portrait" role="button" tabindex="0" aria-label="Inspect portrait" title="Is that a loose pixel?">'+img('yavuz')+'</div><div><h1>Yavuz Hançer</h1><p>Software Engineer</p>⌖ Delft, NL</div></div><div class="actions">'+['LinkedIn','Experience','GitHub'].map((l,i)=>'<button class="raised" data-action="'+['cv','experience','github'][i]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="'+icons[i]+'"/></svg>'+l+'</button>').join('')+'</div>'
 const gallery='<div class="projects">'+places.map(([name,icon],i)=>'<button class="project" data-action="shop'+i+'">'+img(icon)+'<span>'+name+'</span></button>').join('')+'</div>'
 let z=1, sound=false, audio, toastTimer
 function tone(freq=520){
@@ -39,7 +39,7 @@ function front(w){
  w.style.zIndex=++z
  all('#tasks button').forEach(b=>b.classList.toggle('pressed',b.id==='task-'+w.id))
 }
-function removeWin(w){$('#task-'+w.id).remove();w.remove()}
+function removeWin(w){w.cleanup?.();$('#task-'+w.id).remove();w.remove()}
 function fit(w,x,y){
  w.style.translate='none'
  w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,x))+'px'
@@ -52,7 +52,7 @@ function panel(id,title,icon,body){
  w.className='win '+(['projects','profile'].includes(id)?'':'other')
  w.innerHTML='<header>'+img(icon)+'<b>'+title+'</b><button class="raised" aria-label="Minimize">−</button><button class="raised" aria-label="Maximize">□</button><button class="raised" aria-label="Close">×</button></header><div class="content">'+body+'</div>'
  $('#windows').append(w)
- if(id==='projects')w.querySelector('header b').innerHTML='<button data-action="projects" title="Explore Delft">Projects</button>'
+ if(id==='projects')w.querySelector('header b').innerHTML='<button data-action="projects" title="Open the project library">Projects</button>'
  const task=document.createElement('button');task.id='task-'+id;task.className='raised';task.title=title
  task.innerHTML=img(icon)+'<span>'+title+'</span>';$('#tasks').append(task)
  task.onclick=()=>{if(!w.hidden&&+w.style.zIndex===z){w.hidden=true;task.classList.remove('pressed')}else{w.hidden=false;front(w)}}
@@ -73,33 +73,27 @@ function panel(id,title,icon,body){
 function reset(){all('.win').forEach(removeWin)}
 function home(){
  reset();$('#town').hidden=true;$('#desktop').hidden=false;moving=false
- panel('projects','Projects','folder',gallery);panel('profile','YavuzOS – Yavuz Hançer','pc',bio)
+ panel('projects','Projects','folder',gallery+'<button class="browse" data-action="projects">Browse all projects →</button>');panel('profile','YavuzOS – Yavuz Hançer','pc',bio)
 }
 function action(id){
  if(id==='home')return home()
  if(id==='github')return window.open(repo,'_blank','noopener')
  if(id==='cv')return window.open('https://www.linkedin.com/in/yavuzhancer/','_blank','noopener')
- if(id==='projects'||id.startsWith('shop'))return visit(id==='projects'?null:Number(id.slice(-1)))
+ if(id==='projects')return library()
+ if(id.startsWith('shop'))return library(Number(id.slice(-1)))
+ if(id==='hobbies')return hobbies()
+ if(id==='restart')return boot()
+ if(id==='secrets')return secrets()
+ if(id==='arcade')return game()
+ if(id==='terminal')return terminal()
  if(id.startsWith('detail'))return detail(Number(id.slice(-1)))
  if(id==='list')return panel('list','Project list','folder',gallery.replaceAll('shop','detail'))
  if(id==='profile'){if(!$('#town').hidden)return home();return panel(id,'YavuzOS – Yavuz Hançer','pc',bio)}
- const [title,icon]=apps[id]
+ const [title,icon]=apps[id]||[]
  if(id==='experience')panel(id,title,icon,work.map(([name,role,text])=>'<article><h3>'+name+'</h3><small>'+role+'</small><p>'+text+'</p></article>').join(''))
  if(id==='education')panel(id,title,icon,'<h2>TU Delft</h2><small>BSc Computer Science and Engineering · 2022–2026</small><p>For my thesis, I studied whether a reinforcement learning agent trained on EUR/USD could transfer what it learned to GBP/USD.</p><h3>Üsküdar American Academy</h3>International Baccalaureate · Istanbul · 2017–2022')
  if(id==='contact')panel(id,title,icon,'<h2>Get in touch</h2><p>Based in Delft, Netherlands.</p><a target="_blank" rel="noopener" href="https://www.linkedin.com/in/yavuzhancer/">LinkedIn ↗</a> &nbsp; <a target="_blank" rel="noopener" href="'+repo+'">GitHub ↗</a>')
- if(id==='terminal'){
- const w=panel(id,title,icon,'<pre>YavuzOS v1.0\nType help for commands.\n</pre><form>&gt; <input autocomplete="off" aria-label="Command"></form>')
- const input=w.querySelector('input'),out=w.querySelector('pre');input.focus()
- input.form.onsubmit=e=>{
-  e.preventDefault();const cmd=input.value.trim().toLowerCase();input.value=''
-  const replies={help:'whoami • skills • projects • contact • clear • exit\nHint: try quack',whoami:'Yavuz Hançer • Software engineer • Delft',skills:'Java, Python, TypeScript, SQL, Google Cloud, React, Docker',quack:'Three ducks in a canal. Only one knows SQL. 🦆'}
-  if(cmd==='exit')return removeWin(w)
-  if(['contact','projects'].includes(cmd))return action(cmd)
-  if(cmd==='quack')duck()
-  out.textContent=cmd==='clear'?'':out.textContent+'> '+cmd+'\n'+(Object.hasOwn(replies,cmd)?replies[cmd]:'Unknown command. Try help.')+'\n'
-  input.scrollIntoView({block:'nearest'})
- }
- }
+
 }
 const town=$('#town'),street=$('#street'),player=$('#player'),ctx=player.getContext('2d')
 let x=34,goal=34,target=null,moving=false,last=0,frame=-1
@@ -154,7 +148,7 @@ street.onclick=e=>{if(e.target===street)walk((e.clientX-street.getBoundingClient
 function advance(dir){const i=(nearest(moving?goal:x)+dir+3)%3;walk(places[i][2])}
 $('#prev').onclick=()=>advance(-1);$('#next').onclick=()=>advance(1)
 $('#enter').onclick=()=>{let i=nearest(moving?goal:x);walk(places[i][2],i)}
-function duck(){toast('Secret found! The Delft duck patrol. 🦆');[410,320,535].forEach((n,i)=>setTimeout(()=>tone(n),i*120))}
+function duck(){pet();toast('Secret found! The Delft duck patrol. 🦆');[410,320,535].forEach((n,i)=>setTimeout(()=>tone(n),i*120))}
 $('#ducks').onclick=duck
 $('#sun').onclick=()=>toast($('#desktop').classList.toggle('night')?'After hours in Delft':'Golden hour')
 $('#sound').onclick=e=>{sound=!sound;e.target.setAttribute('aria-pressed',sound);toast(sound?'Sound on':'Sound off')}
@@ -168,6 +162,7 @@ document.addEventListener('click',e=>{
  else if(id)action(id)
 })
 document.addEventListener('keydown',e=>{
+ if(!$('#boot').hidden)return
  if(e.key==='Escape'){
   if(!$('#menu').hidden)return menu(false)
   const w=all('.win:not([hidden])').sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
@@ -180,4 +175,4 @@ document.addEventListener('keydown',e=>{
 })
 function clock(){$('time').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit'})}
 window.onresize=()=>{all('.win').forEach(w=>{w.style.cssText='z-index:'+w.style.zIndex});if(!town.hidden)position()}
-clock();setInterval(clock,10000);home()
+clock();setInterval(clock,10000)
