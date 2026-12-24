@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YavuzOS • Yavuz Hançer — Software Engineer</title>
+<meta name="description" content="Explore Yavuz Hançer’s software projects on a pixel-art walk through Delft.">
+<link rel="icon" href="pc.webp"><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="desktop">
+<nav id="shortcuts" aria-label="Desktop"></nav>
+<button id="sun" aria-label="Change the sky" title="Catch the sunset"></button>
+</main>
+<section id="town" hidden aria-label="Delft projects">
+<div id="street"><canvas id="player" width="18" height="27" aria-label="Yavuz"></canvas>
+<button id="ducks" title="Quack?" aria-label="Canal ducks"></button></div>
+<div class="travel"><button class="raised" data-action="home">← Desktop</button><strong>Delft / Projects</strong><button class="raised" data-action="list">Project list</button></div>
+<div id="guide">← → Walk &nbsp; · &nbsp; Enter to visit &nbsp; · &nbsp; Or click a sign</div>
+<div id="mobile"><button class="raised" id="prev" aria-label="Previous shop">◀</button><button class="raised" id="enter"></button><button class="raised" id="next" aria-label="Next shop">▶</button></div>
+</section>
+<div id="windows"></div>
+<div id="toast" role="status" hidden></div>
+<nav id="menu" class="raised" hidden aria-label="Start menu"></nav>
+<footer><button id="start" class="raised" aria-expanded="false"><img src="pc.webp" alt="">Start</button><div id="tasks"></div><button id="sound" title="Toggle sound" aria-label="Sound" aria-pressed="false">♫</button><time title="Delft • Europe/Amsterdam"></time></footer>
+<script src="app.js"></script></body></html>
