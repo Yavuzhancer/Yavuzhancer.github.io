@@ -8,7 +8,7 @@ const work=[
  ['ParkEt.com','Entrepreneur · Jul – Aug 2021','I used license plate recognition to calculate parking time for an Istanbul parking payment project.']
 ]
 const places=[
- ['Backgammon Coach','board',18,'Backgammon Club','I built a web app for reviewing backgammon moves. Pick a position, explore your options and see what you could play differently.','<a href="https://backgammon-coach.fly.dev/" target="_blank" rel="noopener">Open Backgammon Coach ↗</a>'],
+ ['Backgammon Coach','board',18,'Backgammon Club','I built Pipcount to help backgammon players spot recurring mistakes. Play a match or upload a match file. The coaching report groups mistakes by habit and shows the positions where a different move would have helped.','<a href="https://backgammon-coach.fly.dev/" target="_blank" rel="noopener">Open Pipcount ↗</a> &nbsp; <a href="https://backgammon-coach.fly.dev/demo" target="_blank" rel="noopener">Sample report ↗</a>'],
  ['HUMANISE','claw',51,'Robot Lab','How do you stop a remote gripper from closing too far? On the HUMANISE rover, I worked on Raspberry Pi control software that checked sensor input before driving the motors. The operator could control the arm with a gamepad or VR interface.','<small>Robotics · Raspberry Pi · Teleoperation</small>'],
  ['Keu','pool',86,'Pool Hall','A booking prototype for pool cafés in Delft. Players choose a table, date and duration. Staff can see reservations on a timeline, add walk-ins and mark no-shows. I used React, TypeScript and Supabase.','<a href="'+repo+'/keu" target="_blank" rel="noopener">Explore the source ↗</a>']
 ]
@@ -20,8 +20,17 @@ for(const [id,[title,icon]] of Object.entries(apps)){
  if($('#shortcuts').childElementCount<5)$('#shortcuts').insertAdjacentHTML('beforeend',html)
 }
 const icons=['M5 2h10l4 4v16H5z M12 7v10m-4-4 4 4 4-4','M2 7h20v14H2z M8 7V3h8v4','M4 5l7 7-7 7m9 0h8']
-const bio='<div class="bio"><div class="portrait" role="button" tabindex="0" aria-label="Inspect portrait" title="Is that a loose pixel?">'+img('yavuz')+'</div><div><h1>Yavuz Hançer</h1><p>Software Engineer</p>⌖ Delft, NL</div></div><div class="actions">'+['LinkedIn','Experience','GitHub'].map((l,i)=>'<button class="raised" data-action="'+['cv','experience','github'][i]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="'+icons[i]+'"/></svg>'+l+'</button>').join('')+'</div>'
+const bio='<div class="bio"><div class="portrait" role="button" tabindex="0" aria-label="Inspect portrait" title="Is that a loose pixel?">'+img('yavuz')+'</div><div><h1>Yavuz Hançer</h1><p>Software Engineer</p><span class="location">Delft, Netherlands</span><button class="contactLink" data-action="contact">Get in touch ↗</button></div></div><div class="actions">'+['LinkedIn','Experience','GitHub'].map((l,i)=>'<button class="raised" data-action="'+['cv','experience','github'][i]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="'+icons[i]+'"/></svg>'+l+'</button>').join('')+'</div>'
 const gallery='<div class="projects">'+places.map(([name,icon],i)=>'<button class="project" data-action="shop'+i+'">'+img(icon)+'<span>'+name+'</span></button>').join('')+'</div>'
+// Keep the initial windows separated when fonts, zoom or orientation change.
+function stackWindows(){
+ const profile=$('#profile'),projects=$('#projects')
+ if(!profile||!projects||profile.hidden||profile.classList.contains('max'))return
+ if(!profile.style.left&&!projects.style.left){
+  document.documentElement.style.setProperty('--below-profile',(profile.offsetTop+profile.offsetHeight+14)+'px')
+ }
+}
+const profileObserver=new ResizeObserver(stackWindows)
 let z=1, sound=false, audio, toastTimer
 function tone(freq=520){
  if(!sound)return
@@ -35,11 +44,31 @@ function toast(message){
  $('#toast').textContent=message;$('#toast').hidden=false
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,2600)
 }
-function front(w){
- w.style.zIndex=++z
- all('#tasks button').forEach(b=>b.classList.toggle('pressed',b.id==='task-'+w.id))
+function topWindow(){
+ return all('.win:not([hidden])').sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
 }
-function removeWin(w){w.cleanup?.();$('#task-'+w.id).remove();w.remove()}
+function front(w){
+ if(w){
+  if(z>6000){
+   z=0
+   all('.win').sort((a,b)=>a.style.zIndex-b.style.zIndex).forEach(item=>item.style.zIndex=++z)
+  }
+  w.style.zIndex=++z
+  const focused=document.activeElement
+  if(focused?.closest('.win')&&focused.closest('.win')!==w)focused.blur()
+ }
+ all('#tasks button').forEach(b=>{
+  const selected=b.id==='task-'+w?.id
+  b.classList.toggle('pressed',selected)
+  b.setAttribute('aria-pressed',selected)
+  if(selected)b.scrollIntoView({block:'nearest',inline:'nearest'})
+ })
+}
+function removeWin(w){
+ const active=topWindow()===w;profileObserver.unobserve(w)
+ w.cleanup?.();$('#task-'+w.id).remove();w.remove()
+ if(active)front(topWindow())
+}
 function fit(w,x,y){
  w.style.translate='none'
  w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,x))+'px'
@@ -47,20 +76,38 @@ function fit(w,x,y){
 }
 function panel(id,title,icon,body){
  let w=$('#'+id)
- if(w){w.hidden=false;front(w);return w}
+ if(w){w.hidden=false;front(w);if(w.style.left&&!w.classList.contains('max'))fit(w,w.offsetLeft,w.offsetTop);return w}
  w=document.createElement('section');w.id=id;w.setAttribute('aria-label',title)
  w.className='win '+(['projects','profile'].includes(id)?'':'other')
  w.innerHTML='<header>'+img(icon)+'<b>'+title+'</b><button class="raised" aria-label="Minimize">−</button><button class="raised" aria-label="Maximize">□</button><button class="raised" aria-label="Close">×</button></header><div class="content">'+body+'</div>'
  $('#windows').append(w)
- if(id==='projects')w.querySelector('header b').innerHTML='<button data-action="projects" title="Open the project library">Projects</button>'
+ if(id==='profile')profileObserver.observe(w)
+ if(id==='projects')w.querySelector('header b').innerHTML='<button data-action="projects" title="Open the project library">Featured projects</button>'
  const task=document.createElement('button');task.id='task-'+id;task.className='raised';task.title=title
  task.innerHTML=img(icon)+'<span>'+title+'</span>';$('#tasks').append(task)
- task.onclick=()=>{if(!w.hidden&&+w.style.zIndex===z){w.hidden=true;task.classList.remove('pressed')}else{w.hidden=false;front(w)}}
- const h=w.firstChild,[min,max,close]=h.querySelectorAll('button')
- min.onclick=()=>{w.hidden=true;task.classList.remove('pressed')}
- max.onclick=()=>w.classList.toggle('max');close.onclick=()=>removeWin(w)
+ task.setAttribute('aria-label',title)
+ const h=w.firstChild,[min,max,close]=h.querySelectorAll(':scope > button')
+ function minimize(){
+  w.hidden=true
+  front(topWindow())
+ }
+ task.onclick=()=>{
+  if(w===topWindow())return minimize()
+  w.hidden=false;front(w)
+  if(w.style.left&&!w.classList.contains('max'))fit(w,w.offsetLeft,w.offsetTop)
+  if(id==='terminal')w.querySelector('input')?.focus()
+ }
+ min.onclick=minimize
+ max.onclick=()=>{
+  const full=w.classList.toggle('max')
+  max.setAttribute('aria-label',full?'Restore':'Maximize')
+  max.textContent=full?'❐':'□'
+  if(!full&&w.style.left)fit(w,w.offsetLeft,w.offsetTop)
+ }
+ close.onclick=()=>removeWin(w)
+ w.onfocusin=()=>{if(w!==topWindow())front(w)}
  h.ondblclick=e=>{if(!e.target.closest('button'))max.click()}
- w.onpointerdown=()=>front(w)
+ w.onpointerdown=()=>{if(w!==topWindow())front(w)}
  h.onpointerdown=e=>{
   if(e.target.closest('button')||w.classList.contains('max'))return
   const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top
@@ -73,11 +120,24 @@ function panel(id,title,icon,body){
 function reset(){all('.win').forEach(removeWin)}
 function home(){
  reset();$('#town').hidden=true;$('#desktop').hidden=false;moving=false
- panel('projects','Projects','folder',gallery+'<button class="browse" data-action="projects">Browse all projects →</button>');panel('profile','YavuzOS – Yavuz Hançer','pc',bio)
+ homePanels()
+}
+function homePanels(){
+ panel('projects','Featured projects','folder',gallery+'<button class="browse" data-action="projects">Browse selected projects →</button>');panel('profile','YavuzOS – Yavuz Hançer','pc',bio)
 }
 function action(id){
  if(id==='lab')return pathLab()
  if(id==='appearance')return setup(false)
+ if(id==='layout'){
+  if(!town.hidden)return home()
+  for(const w of all('.win'))w.hidden=true
+  for(const id of ['projects','profile']){
+   const w=$('#'+id)
+   if(w)removeWin(w)
+  }
+  homePanels()
+  return
+ }
  if(id==='home')return home()
  if(id==='github')return window.open(repo,'_blank','noopener')
  if(id==='cv')return window.open('https://www.linkedin.com/in/yavuzhancer/','_blank','noopener')
@@ -89,7 +149,7 @@ function action(id){
  if(id==='arcade')return game()
  if(id==='terminal')return terminal()
  if(id.startsWith('detail'))return detail(Number(id.slice(-1)))
- if(id==='list')return panel('list','Project list','folder',gallery.replaceAll('shop','detail'))
+ if(id==='list'){moving=false;target=null;return panel('list','Project list','folder',gallery.replaceAll('shop','detail'))}
  if(id==='profile'){if(!$('#town').hidden)return home();return panel(id,'YavuzOS – Yavuz Hançer','pc',bio)}
  const [title,icon]=apps[id]||[]
  if(id==='experience')panel(id,title,icon,work.map(([name,role,text])=>'<article><h3>'+name+'</h3><small>'+role+'</small><p>'+text+'</p></article>').join(''))
@@ -132,7 +192,7 @@ function tick(time){
  x+=Math.sign(d)*speed;draw(Math.floor(time/125)%2?1:-1);position();requestAnimationFrame(tick)
 }
 function visit(i){
- reset();$('#desktop').hidden=true;town.hidden=false
+ moving=false;target=null;reset();$('#desktop').hidden=true;town.hidden=false
  x=town.scrollWidth>town.clientWidth?51:34;draw(0);position()
  if(i!==null)walk(places[i][2],i)
 }
@@ -154,20 +214,27 @@ function duck(){pet();toast('Secret found! The Delft duck patrol. 🦆');[410,32
 $('#ducks').onclick=duck
 $('#sun').onclick=()=>toast($('#desktop').classList.toggle('night')?'After hours in Delft':'Golden hour')
 $('#sound').onclick=e=>{sound=!sound;e.target.setAttribute('aria-pressed',sound);toast(sound?'Sound on':'Sound off')}
+$('#menu').onkeydown=e=>{
+ const items=all('#menu button'),idx=items.indexOf(e.target)
+ if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();items[(idx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus()}
+}
+$('#menu').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('#menu').contains(e.relatedTarget)&&e.relatedTarget!==$('#start'))menu(false)})
 function menu(open){$('#menu').hidden=!open;$('#start').setAttribute('aria-expanded',open)}
 document.addEventListener('click',e=>{
- if(e.target.closest('button'))tone()
- if(e.target.closest('#start'))return menu($('#menu').hidden)
+ if(e.target.closest('button')&&!e.target.closest('#sampler'))tone()
+ if(e.target.closest('#start')){menu($('#menu').hidden);if(!$('#menu').hidden)$('#menu button').focus({preventScroll:true});return}
  menu(false)
  const id=e.target.closest('[data-action]')?.dataset.action
  if(id==='back')removeWin($('#case'))
  else if(id)action(id)
 })
 document.addEventListener('keydown',e=>{
- if(!$('#boot').hidden)return
+ if(!$('#boot').hidden||$('#displaySetup'))return
  if(e.key==='Escape'){
-  if(!$('#menu').hidden)return menu(false)
-  const w=all('.win:not([hidden])').sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
+  if(!$('#menu').hidden){menu(false);$('#start').focus();return}
+  if(e.target.matches('input[type=search]')&&e.target.value)return
+  const w=topWindow()
+  if(w?.id==='library'&&$('#returnFiles'))return $('#returnFiles').click()
   if(w)return removeWin(w)
   if(!town.hidden)return home()
  }
@@ -176,5 +243,11 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.target.closest('button'))$('#enter').click()
 })
 function clock(){$('time').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit'})}
-window.onresize=()=>{all('.win').forEach(w=>{w.style.cssText='z-index:'+w.style.zIndex});if(!town.hidden)position()}
+window.onresize=()=>{
+ all('.win:not(.max):not([hidden])').forEach(w=>{
+  if(w.style.left)fit(w,w.offsetLeft,w.offsetTop)
+ })
+ if(!town.hidden)position()
+ stackWindows()
+}
 clock();setInterval(clock,10000)

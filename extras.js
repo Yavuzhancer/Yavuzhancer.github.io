@@ -5,7 +5,7 @@ function finish(){
  bootScreen.close();bootScreen.hidden=true;tone(640)
 }
 function boot(){
- finish();home();bootScreen.hidden=false;bootScreen.showModal()
+ finish();$('#pet')?.remove();taps=0;home();bootScreen.hidden=false;bootScreen.showModal();$('#skip').focus()
  const messages=['Checking memory…','Mounting project disks…','Starting desktop…','Welcome, Yavuz.']
  $('#startup').textContent=messages[0]
  bootTimers=messages.map((msg,i)=>setTimeout(()=>$('#startup').textContent=msg,i*310))
@@ -20,6 +20,7 @@ function unlock(name){
  if(!found.has(name)){
   found.add(name);tone(850)
   try{localStorage.setItem('yavuz-secrets',JSON.stringify([...found]))}catch{}
+  if($('#secrets'))removeWin($('#secrets'))
   toast('Secret unlocked • '+name+' ('+found.size+'/3)')
  }
 }
@@ -45,6 +46,7 @@ function game(){
  const c=w.querySelector('canvas'),g=c.getContext('2d'),launch=w.querySelector('.launch')
  let paddle=148,x=180,y=235,vx=2.1,vy=-3,bricks=[],active=false,loop,last=0,keys=new Set()
  function resetBoard(){
+  keys.clear()
   paddle=148;x=180;y=235;vx=2.1;vy=-3
   bricks=Array.from({length:40},(_,i)=>({x:6+i%8*44,y:16+Math.floor(i/8)*16,row:Math.floor(i/8)}))
  }
@@ -60,15 +62,20 @@ function game(){
  function stop(label){active=false;launch.textContent=label}
  function tick(t){
   if(!active)return
-  if(w.hidden||document.hidden||+w.style.zIndex!==z){stop('Resume');return}
+  if(w.hidden||document.hidden||topWindow()!==w||!$('#menu').hidden||$('#displaySetup')){stop('Resume');return}
   if(t-last>=15){
    last=t;paddle=Math.max(0,Math.min(296,paddle+5*(keys.has('ArrowRight')-keys.has('ArrowLeft'))))
    x+=vx;y+=vy
    if(x<4||x>356){vx=-vx;x=Math.max(4,Math.min(356,x))}
    if(y<4)vy=Math.abs(vy)
-   if(y>=242&&y<=250&&vy>0&&x>paddle-4&&x<paddle+68){vy=-3;vx=(x-paddle-32)/10;tone(340)}
+   if(y>=242&&y<=250&&vy>0&&x>paddle-4&&x<paddle+68){vy=-3;vx=(x-paddle-32)/10;if(Math.abs(vx)<.35)vx=.35;tone(340)}
    const hit=bricks.findIndex(b=>x>b.x-4&&x<b.x+44&&y>b.y-4&&y<b.y+16)
-   if(hit!==-1){bricks.splice(hit,1);vy=-vy;tone(670)}
+   if(hit!==-1){
+    const b=bricks[hit]
+    if(x-vx<=b.x-4||x-vx>=b.x+44)vx=-vx
+    else vy=-vy
+    bricks.splice(hit,1);tone(670)
+   }
    draw()
    if(!bricks.length)stop('You won! Replay')
    if(y>274)stop('Retry')
@@ -88,7 +95,7 @@ function game(){
  w.cleanup=()=>{active=false;cancelAnimationFrame(loop)}
  resetBoard();draw()
 }
-for(const [id,title,icon] of [['secrets','Secrets','folder'],['restart','Restart…','pc']]){
+for(const [id,title,icon] of [['secrets','Secrets','folder'],['layout','Restore desktop','pc'],['restart','Restart…','pc']]){
  $('#menu').insertAdjacentHTML('beforeend','<button data-action="'+id+'">'+img(icon)+title+'</button>')
 }
 function inspect(){
@@ -96,7 +103,7 @@ function inspect(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('.portrait'))inspect()})
 document.addEventListener('keydown',e=>{
- if(!bootScreen.hidden&&e.key==='Enter'){e.preventDefault();finish()}
- else if(e.key==='Enter'&&e.target.closest('.portrait'))inspect()
+ if(!bootScreen.hidden&&e.key==='Enter'&&e.target.id!=='mascot'){e.preventDefault();finish()}
+ else if(['Enter',' '].includes(e.key)&&e.target.closest('.portrait')){e.preventDefault();if(!e.repeat)inspect()}
 })
 boot()

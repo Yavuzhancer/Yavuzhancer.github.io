@@ -16,8 +16,8 @@ applyDisplay(settings)
 function setup(starting){
  const draft={...settings}
  const d=document.createElement('dialog')
- d.id='displaySetup'
- d.innerHTML=`<div class="setupBox raised"><header>${img('pc')}<b>YavuzOS • Display setup</b><button class="raised cancel" aria-label="Close">×</button></header>
+ d.id='displaySetup';d.setAttribute('aria-label','Display settings')
+ d.innerHTML=`<div class="setupBox"><header>${img('pc')}<b>YavuzOS • Display setup</b><button class="raised cancel" aria-label="Close">×</button></header>
  <div class="setupBody">
  <h2>${starting?'Welcome to YavuzOS':'Display settings'}</h2>
  <p>${starting?'Yavuz Hançer · Software Engineer · Delft, NL':'Preview your changes on the desktop.'}</p>

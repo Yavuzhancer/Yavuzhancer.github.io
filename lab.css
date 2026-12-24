@@ -68,3 +68,193 @@ header,.tabs [aria-pressed=true],#filters [aria-pressed=true],#menu button:hover
  .labTip{margin:8px 0}
  .metrics,.boards h3{font-size:13px;padding:2px}
 }
+
+/* Shared window behaviour and display defaults. */
+.setupBox{background:var(--face)}
+#desktop:before{background-size:cover;background-position:72% center}
+.win.max{max-height:calc(100dvh - var(--bar))!important}
+.win.max .content{min-height:0}
+.win.max .projects{max-width:760px;margin:auto}
+#projects.max .content{padding:1.6em}
+#projects.max .browse{font-size:1em}
+#profile.max .content{grid-template-columns:min(95%,32em)}
+#terminal.max .content{display:block}
+#arcade.max .content{grid-template-columns:min(95%,82vh)}
+#library{height:min(565px,85dvh)}
+#library.max .content{display:flex}
+#profile .location{font:500 1em/1.3 Arial,sans-serif;color:#413a43}
+.contactLink{display:block;color:var(--accent);font:700 .88em Arial,sans-serif;margin-top:.85em}
+.contactLink:hover{text-decoration:underline}
+#profile .bio p{margin-bottom:.28em}
+#projects .project span{overflow-wrap:anywhere}
+#shortcuts button:active img{transform:translateY(2px)}
+#desktop .music span{white-space:nowrap}
+#projects .browse:focus-visible{outline-offset:-3px}
+#tasks button{overflow:hidden}
+.win .content{overscroll-behavior:contain}
+#arcade .content{font-size:15px}
+#arcade .launch{margin-right:5px}
+#hobbies .tabs{flex-wrap:wrap}
+#lab summary{padding:5px 0}
+#terminal pre{overflow-wrap:anywhere}
+#terminal .examples button:focus-visible{outline-offset:0}
+#files button:not(.file){color:#141428}
+#files .file{overflow-wrap:anywhere}
+#files .file span{line-height:1.24}
+#filters [aria-pressed=true]{color:white}
+#tasks button:active,#menu button:active{transform:translateY(1px)}
+#projects .project span{font-size:.92em}
+#projects .project img{height:7.8em}
+#projects .browse{padding:.75em .55em .5em;color:var(--accent)}
+#projects .browse:after{content:''}
+#projects header b button{max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;vertical-align:middle}
+#menu{overscroll-behavior:contain}
+#menu button{padding:8px 12px}
+#tasks button{max-width:21vw;min-width:0;flex:0 1 auto}
+#tasks button img{flex:none}
+#tasks button:focus-visible{outline-offset:-3px}
+#tasks button.pressed{min-width:9em}
+#tasks:not(:empty){border-left:2px groove #fff;padding-left:6px}
+#shortcuts button{min-height:0}
+#shortcuts span{font-size:clamp(12px,1.12vw,18px)}
+#up:disabled{color:#655e60;cursor:default}
+#files .file{border:1px solid transparent}
+#files .file:hover,#files .file:focus-visible{outline:0;border-color:var(--accent);background:#eee9e2}
+#files .file small,.readme small{color:var(--accent)}
+#files.grid{gap:4px}
+#files.readme{padding:1.4em 6%}
+#files.readme>div{max-width:100%;margin:1em 0}
+#files.readme .disk{font-size:clamp(14px,1.9vw,22px)}
+#files.readme p{max-width:60ch}
+#filters{flex-wrap:wrap;gap:3px;overflow:visible}
+#filters button{min-height:32px}
+#filters button:hover:not([aria-pressed=true]){background:#eee8e0}
+#lab summary:focus-visible,.portrait:focus-visible{outline:3px dashed var(--accent)}
+#terminal input:focus-visible{outline:none;border-bottom:1px solid #47705f}
+#terminal .examples button{padding:6px 9px}
+header .raised{flex-shrink:0}
+#guide{font-size:14px}
+#town{overscroll-behavior-x:contain}
+#toast{pointer-events:none}
+#boot[open]{overflow:auto}
+noscript{position:fixed;inset:0;z-index:25000;background:#18182b;color:white;padding:10vw}
+@media(min-width:801px) and (min-aspect-ratio:1/1){
+ #shortcuts{height:calc(94dvh - var(--bar));display:flex;flex-direction:column;justify-content:flex-start;gap:min(2.5vh,20px)}
+ #shortcuts button{flex:0 1 auto}
+ #shortcuts img,#shortcuts .music svg{height:min(6.6vh,4.7vw)}
+ #profile:not(.max){max-height:calc(73dvh - var(--bar))}
+ #projects:not(.max){max-height:calc(89dvh - var(--bar))}
+ #projects .content{padding-left:6.25em}
+ #profile,#projects{font-size:min(1.38vw,2.52vh)}
+}
+@media(min-aspect-ratio:2/1) and (min-width:801px){
+ #profile:not(.max){top:14%;max-height:calc(84dvh - var(--bar))}
+ .bio .portrait{width:26%}
+ #projects:not(.max){left:51.5%}
+ #projects .content{padding-left:1em}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #tasks button,#tasks button.pressed{min-width:36px;width:36px;max-width:36px;padding:0;justify-content:center}
+ #tasks{gap:3px}
+ #tasks button img{margin:0}
+ #tasks span{display:none}
+ #shortcuts span{font-size:11px}
+ #projects .project img{height:min(15vw,10vh)}
+ #projects .browse{font-size:1em}
+ .win header button.raised{width:29px;height:28px}
+ #filters{gap:0}
+ #filters button{font-size:13px;padding:4px 7px}
+ #menu button{min-height:40px}
+ #library .file{font-size:14px}
+ #library .grid{grid-template-columns:repeat(2,1fr)}
+ #library .list .file{gap:7px;text-align:left}
+ #library .list .file small{font-size:11px}
+}
+@media(max-width:800px) and (min-height:551px),(max-aspect-ratio:1/1) and (min-height:551px){
+ #shortcuts{top:12px}
+ #profile:not(.max){top:90px}
+ #projects:not(.max){top:var(--below-profile,52dvh);max-height:calc(100dvh - var(--below-profile,52dvh) - var(--bar) - 6px)}
+ #profile .content,#projects .content{padding:.9em}
+ #projects .content{padding-bottom:.55em}
+ #profile .actions{gap:.4em;padding-top:1em}
+ #profile .actions button{min-height:48px}
+ #profile .bio{padding:.2em 0 1em}
+ #profile .bio .portrait{width:min(33%,17vh)}
+ #profile h1{font-size:2.1em}
+ #projects .project span{font-size:1em}
+ #profile .location{font-size:1.05em}
+}
+@media(max-width:500px){
+ #desktop:before{background-position:78%}
+ #profile,#projects{font-size:clamp(11px,3.3vw,16px)}
+ #profile h1{font-size:1.93em}
+ .win header{font-size:14px}
+ .win header b{font-size:13px}
+ #terminal input,#find{font-size:16px}
+ .readme h2{font-size:1.27em}
+ #files.readme .disk{font-size:10px}
+ #files.readme p{font-size:15px}
+ #library .grid .file{padding:7px 2px}
+ #library .grid .disk{font-size:12px}
+ #library .grid .file small{font-size:12px}
+ #library .grid .file span{font-size:13px}
+ #menu{width:min(85vw,260px)}
+ #terminal .content{font-size:14px}
+}
+@media(max-height:700px) and (min-height:551px) and (max-width:800px){
+ #profile:not(.max){top:80px;font-size:min(3.2vw,2vh)}
+ #profile .bio .portrait{width:min(27%,13vh)}
+ #projects:not(.max){top:var(--below-profile,54dvh)}
+ #projects .project img{height:8vh}
+ .win header button.raised{height:24px;width:25px}
+}
+@media(max-height:550px){
+ #shortcuts{gap:5px;top:3px;left:2px;height:calc(100dvh - var(--bar) - 5px);overflow:auto;scrollbar-width:none}
+ #shortcuts img,#shortcuts .music svg{height:24px}
+ #shortcuts span{font-size:9px}
+ #profile,#projects{font-size:min(1.4vw,2.4vh)}
+ #projects .project img{height:13vh}
+ .win header button.raised{width:24px;height:22px}
+ #profile .bio .portrait{width:24%}
+ #projects:not(.max){max-height:calc(86dvh - var(--bar))}
+}
+
+@media(max-width:500px){
+ .contactLink{font-size:1em;margin-top:.45em}
+ #profile .bio p{font-size:1.04em}
+ #profile .location{font-size:1em}
+ #displaySetup .setupBody{padding:11px}
+ #displaySetup .setupFoot{margin-top:12px;padding-top:8px}
+ #displaySetup .setupFoot label{font-size:14px}
+ #displaySetup .scenes img{margin-bottom:5px}
+ #library .tools button{font-size:13px}
+ #filters button{font-size:12px;padding:4px 5px}
+}
+@media(min-height:551px) and (max-width:800px){
+ #profile:not(.max),#projects:not(.max){font-size:min(3.3vw,2.1dvh,17px)}
+ #profile .bio .portrait{width:min(33%,16dvh)}
+ #projects .project img{height:min(14vw,9dvh)}
+}
+@media(min-height:551px) and (max-height:700px) and (max-width:800px){
+ #profile:not(.max),#projects:not(.max){font-size:min(3.2vw,1.92dvh)}
+ #profile .bio .portrait{width:min(27%,12vh)}
+ #projects .project img{height:7vh}
+ #projects .project{gap:4px}
+}
+@media(max-width:370px){
+ #profile h1{font-size:1.78em}
+ #profile .actions button{font-size:10px}
+ #shortcuts span{font-size:10px}
+ #filters button{font-size:11px}
+ .win header b{font-size:12px}
+ #menu button{padding:6px 12px}
+ .setupBox header{font-size:14px}
+}
+@media(max-height:550px){
+ .contactLink{margin-top:.3em}
+ #shortcuts{max-height:calc(100dvh - var(--bar))}
+}
+@media(prefers-reduced-motion:reduce){
+ #pet{left:10%}
+ #boot .meter div{width:100%}
+}

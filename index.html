@@ -4,6 +4,7 @@
 <meta name="description" content="Explore Yavuz Hançer’s software projects in a retro desktop with a searchable project library.">
 <link rel="icon" href="pc.webp"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="os.css"><link rel="stylesheet" href="lab.css"></head>
 <body>
+<noscript>YavuzOS requires JavaScript. <a href="https://github.com/Yavuzhancer">Visit Yavuz Hançer on GitHub</a>.</noscript>
 <main id="desktop">
 <nav id="shortcuts" aria-label="Desktop"></nav>
 <button id="sun" aria-label="Change the sky" title="Catch the sunset"></button>
@@ -18,7 +19,7 @@
 <div id="windows"></div>
 <div id="toast" role="status" hidden></div>
 <nav id="menu" class="raised" hidden aria-label="Start menu"></nav>
-<footer><button id="start" class="raised" aria-expanded="false"><img src="pc.webp" alt="">Start</button><div id="tasks"></div><button id="sound" title="Toggle sound" aria-label="Sound" aria-pressed="false">♫</button><time title="Delft • Europe/Amsterdam"></time></footer>
+<footer><button id="start" aria-controls="menu" class="raised" aria-expanded="false"><img src="pc.webp" alt="">Start</button><div id="tasks"></div><button id="sound" title="Toggle interface sounds" aria-label="Interface sounds" aria-pressed="false">♫</button><time title="Delft • Europe/Amsterdam"></time></footer>
 <dialog id="boot" open aria-label="YavuzOS startup">
 <div class="bootcenter">
 <button id="mascot" aria-label="Wake the computer">
@@ -32,5 +33,5 @@
 <h2>Yavuz<span>OS</span></h2>
 <div class="rainbow"></div><div id="startup" aria-live="polite">Checking memory…</div>
 <div class="meter"><div></div></div>
-</div><button id="skip">Skip startup ↵</button></dialog>
+</div><button id="skip" autofocus>Skip startup ↵</button></dialog>
 <script src="app.js"></script><script src="library.js"></script><script src="shell.js"></script><script src="hobbies.js"></script><script src="pathfinding.js"></script><script src="lab.js"></script><script src="custom.js"></script><script src="extras.js"></script></body></html>

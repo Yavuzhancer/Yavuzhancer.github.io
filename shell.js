@@ -17,6 +17,7 @@ function terminal(){
  }
  const names=dir=>dir==='projects'?disks.map(d=>d[0]+'.txt'):['projects/',...Object.keys(pages).filter(p=>!p.includes('/'))]
  function resolve(path){
+  path=path.replace(/^\/home\/yavuz(?=\/|$)/,'~')
   const parts=path.startsWith('/')||path.startsWith('~')?[]:cwd.split('/').filter(Boolean)
   for(const p of path.split('/'))if(p==='..')parts.pop();else if(p&&p!=='.'&&p!=='~')parts.push(p)
   return parts.join('/')
@@ -26,15 +27,16 @@ function terminal(){
  }
  function prompt(){label.textContent='~'+(cwd?'/'+cwd:'')+' $ ';area.scrollTop=area.scrollHeight}
  function run(raw){
-  const [cmd,...args]=raw.trim().toLowerCase().split(/\s+/),arg=args.join(' ')
+  const [cmd,...args]=raw.trim().toLowerCase().split(/\s+/),arg=args.join(' ').replace(/^['"]|['"]$/g,'')
   const path=resolve(arg),dir=['','projects'].includes(path)
   if(!cmd)return
+  if(cmd==='open'&&!arg){write('Try open keu, open lab or open projects.');prompt();return}
   history.push(raw);pointer=history.length;draft=''
   write(label.textContent+raw,'#6cf1bd')
   switch(cmd){
    case 'help':write('ls [path]       list files\ncd projects     change directory (cd .. to return)\ncat <file>      read a file\nopen <name>     launch an app or project, e.g. open keu\nlab, appearance, whoami, hobbies, skills, pwd, history, date, clear, exit\nTab completes names. ↑ ↓ recall commands.\nHidden commands? Ask a duck.');break
    case 'ls':case 'dir':write(dir?names(path).join('   '):'No directory named '+arg);break
-   case 'cd':if(!arg||dir)cwd=arg?path:'';else write('No directory named '+arg);break
+   case 'cd':if(arg==='projects/'||arg==='projects')cwd='projects';else if(!arg||dir)cwd=arg?path:'';else write('No directory named '+arg);break
    case 'pwd':write('/home/yavuz'+(cwd?'/'+cwd:''));break
    case 'cat':case 'read':write(pages[path]&&Object.hasOwn(pages,path)?pages[path]:pages[path+'.txt']||'File not found. Type ls to list files.');break
    case 'whoami':write(pages['about.txt']);break
@@ -43,13 +45,15 @@ function terminal(){
    case 'date':write(new Date().toLocaleString('en-GB',{timeZone:'Europe/Amsterdam'})+' Delft');break
    case 'history':write(history.join('\n'));break
    case 'exit':removeWin(w);return
-   case 'lab':pathLab();return
+   case 'lab':pathLab();break
    case 'hobbies':hobbies();break
    case 'quack':pet();write('Duck mode toggled. Try delft.');break
    case 'delft':unlock('Delft walk');visit(null);return
    case 'play':case 'arcade':game();break
    default:{
     const name=cmd==='open'?arg:cmd
+    if(name==='pipcount'){library(0);break}
+    if(name==='lab'||name==='path lab'){pathLab();break}
     const i=disks.findIndex(d=>d[0]===name.split('/').pop().replace(/\.txt$/,'')||d[1].toLowerCase()===name)
     if(i>=0)library(i)
     else if(Object.hasOwn(apps,name))action(name)
@@ -64,6 +68,9 @@ function terminal(){
   let b=document.createElement('button');b.textContent=cmd;b.onclick=()=>run(cmd);area.lastChild.append(b)
  }
  area.onclick=e=>{if(!e.target.closest('button')&&!getSelection().toString())input.focus()}
+ area.addEventListener('click',e=>{
+  if(e.target.matches('.examples button')&&w===topWindow())input.focus()
+ })
  input.form.onsubmit=e=>{e.preventDefault();const raw=input.value;input.value='';run(raw)}
  input.onkeydown=e=>{
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){
@@ -73,9 +80,10 @@ function terminal(){
   }
   if(e.key==='Tab'&&!e.shiftKey&&input.value){
    const parts=input.value.split(' '),prefix=parts.pop()
-   const options=parts.length===0?cmds:parts[0]==='open'?[...Object.keys(apps),...disks.map(d=>d[0])]:names(cwd)
+   const base=prefix.slice(0,prefix.lastIndexOf('/')+1)
+   const options=parts.length===0?cmds:parts[0]==='open'&&!base?[...new Set([...Object.keys(apps),...disks.map(d=>d[0])])]:names(resolve(base)).map(n=>base+n)
    const matches=options.filter(c=>c.startsWith(prefix))
-   if(matches.length){e.preventDefault();if(matches.length===1)input.value=[...parts,matches[0]].join(' ');else{write(matches.join('  '));prompt()}}
+   if(matches.length&&!(matches.length===1&&prefix===matches[0])){e.preventDefault();if(matches.length===1)input.value=[...parts,matches[0]].join(' ');else{write(matches.join('  '));prompt()}}
   }
  }
  input.focus()
