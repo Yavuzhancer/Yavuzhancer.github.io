@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {width,height,start,end,solve,maze}=require('../dist/pathfinding.js')
+const {width,height,start,end,solve,maze}=require('../pathfinding.js')
 function check(walls,expected){
  const bfs=solve(walls),astar=solve(walls,true)
  assert.equal(bfs.path.length,astar.path.length)
