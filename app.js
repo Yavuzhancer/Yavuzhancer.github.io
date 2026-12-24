@@ -12,7 +12,7 @@ const places=[
  ['HUMANISE','claw',51,'Robot Lab','How do you stop a remote gripper from closing too far? On the HUMANISE rover, I worked on Raspberry Pi control software that checked sensor input before driving the motors. The operator could control the arm with a gamepad or VR interface.','<small>Robotics · Raspberry Pi · Teleoperation</small>'],
  ['Keu','pool',86,'Pool Hall','A booking prototype for pool cafés in Delft. Players choose a table, date and duration. Staff can see reservations on a timeline, add walk-ins and mark no-shows. I used React, TypeScript and Supabase.','<a href="'+repo+'/keu" target="_blank" rel="noopener">Explore the source ↗</a>']
 ]
-const img=name=>'<img alt="" src="'+name+'.webp">'
+const img=name=>'<img alt="" src="'+name+(name==='lab'?'.svg':'.webp')+'">'
 const apps={profile:['YavuzOS','pc'],projects:['Projects','folder'],cv:['LinkedIn','cv'],experience:['Experience','gear'],github:['GitHub','term'],terminal:['Terminal','term'],education:['Education','cv'],contact:['Contact','pc']}
 for(const [id,[title,icon]] of Object.entries(apps)){
  const html='<button data-action="'+id+'">'+img(icon)+'<span>'+title+'</span></button>'
@@ -76,6 +76,8 @@ function home(){
  panel('projects','Projects','folder',gallery+'<button class="browse" data-action="projects">Browse all projects →</button>');panel('profile','YavuzOS – Yavuz Hançer','pc',bio)
 }
 function action(id){
+ if(id==='lab')return pathLab()
+ if(id==='appearance')return setup(false)
  if(id==='home')return home()
  if(id==='github')return window.open(repo,'_blank','noopener')
  if(id==='cv')return window.open('https://www.linkedin.com/in/yavuzhancer/','_blank','noopener')

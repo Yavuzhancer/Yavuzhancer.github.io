@@ -1,0 +1,70 @@
+#desktop:before{background-image:var(--wall)}
+header,.tabs [aria-pressed=true],#filters [aria-pressed=true],#menu button:hover,#shortcuts button:hover span,.project:hover span{background:linear-gradient(105deg,var(--accent),var(--shade))}
+#displaySetup{margin:0;border:0;padding:16px;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--wall) center/cover;color:#15121a}
+#displaySetup[open]{display:flex}
+#displaySetup::backdrop{background:#121638}
+.setupBox{margin:auto;max-width:720px;width:100%;padding:6px;border:2px solid #1f1830;box-shadow:var(--ridge),5px 6px #24162e99,0 22px 65px #17132a55}
+.setupBox header{cursor:auto;font-size:17px}
+.setupBody{padding:clamp(12px,2.4vw,27px);font:16px/1.35 Arial,sans-serif}
+.setupBody h2{font-size:clamp(23px,3vw,34px);line-height:1.1;margin:0;letter-spacing:-.04em}
+.setupBody p{margin:7px 0 0;color:#453f4b}
+.setupBody h3{margin:24px 0 9px;font:bold 16px monospace}
+.scenes,.accents{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.scenes button,.accents button{font-weight:bold;font-size:15px;padding:7px 7px 10px}
+.scenes img{display:block;width:100%;aspect-ratio:1.45;object-fit:cover;margin-bottom:8px}
+.accents button{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px}
+.accents i{width:18px;height:18px;border:1px solid #1d1429}
+.setupBody [aria-pressed=true]{background:#fffaf0;box-shadow:var(--inset);outline:2px solid var(--accent)}
+.setupFoot{margin-top:24px;padding-top:18px;border-top:2px groove #fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.setupFoot input{width:18px;height:18px;vertical-align:middle;accent-color:var(--accent)}
+.setupFoot label{cursor:pointer;font-size:15px}
+.setupFoot .save,.runLab{color:white;background:var(--accent);font-weight:bold;padding:12px 20px}
+.setupFoot .save:hover,.runLab:hover{background:var(--shade)}
+#shortcuts{gap:1.65vh}
+#shortcuts button{white-space:nowrap}
+#lab{width:min(1040px,96vw);height:auto;max-height:calc(94dvh - var(--bar));left:max(2vw,50vw - 520px);top:4%;font-size:16px}
+#lab .content{background:#ece7df;font:16px/1.44 Arial,sans-serif;padding:18px}
+#lab.max .content{grid-template-columns:min(100%,1250px)}
+.labTools,.key{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.labTools button,.labTools select{font:bold 15px monospace;padding:.7em 1em}
+.labTools select{margin-left:auto;background:#fffdf9;border:2px inset #bbb}
+.labTip{margin:15px 0}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.boards section{padding:10px;background:#141a30;color:white;min-width:0;box-shadow:var(--inset)}
+.boards h3,.metrics{font:bold 15px monospace;padding:4px 2px}
+.boards canvas{width:100%;display:block;cursor:crosshair;touch-action:none}
+.metrics{color:#97f2d9;padding-top:10px}
+.key{margin:14px 0;gap:20px;font-size:14px}
+.key span:before{content:'';display:inline-block;width:12px;height:12px;background:#68738c;margin-right:6px}
+.key span:nth-child(2):before{background:#398f91}
+.key span:nth-child(3):before{background:#ffcd68}
+.result{padding:12px;background:#fffaf1;box-shadow:var(--inset);margin:12px 0}
+#lab summary{cursor:pointer;color:var(--accent);font-weight:bold}
+#boot .meter div{animation-duration:1.3s}
+@media(min-width:801px) and (min-aspect-ratio:1/1){
+ #shortcuts img,#shortcuts .music svg{height:min(6.7vh,4.7vw)}
+ #shortcuts{font-size:min(1.25vw,2.05vh)}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #shortcuts{gap:0}
+ #shortcuts button[data-action=github]{display:none}
+ #shortcuts img{width:38px;object-fit:contain}
+ #shortcuts span{padding:2px}
+}
+@media(max-width:700px){
+ .scenes,.accents{grid-template-columns:1fr 1fr;gap:8px}
+ .scenes img{height:clamp(50px,11vh,112px)}
+ .scenes button,.accents button{font-size:13px;padding:6px}
+ .setupFoot{flex-wrap:wrap;margin-top:14px;padding-top:9px}
+ .setupFoot .save{width:100%;padding:10px}
+ .setupBody h3{margin-top:13px}
+ .setupBody p{font-size:13px}
+ .boards{grid-template-columns:1fr;gap:8px}
+ #lab .content{padding:8px;font-size:14px}
+ .boards section{padding:6px}
+ .boards canvas{width:min(100%,39vh);margin:auto}
+ .labTools{gap:4px}
+ .labTools button,.labTools select{font-size:12px;padding:10px 6px}
+ .labTip{margin:8px 0}
+ .metrics,.boards h3{font-size:13px;padding:2px}
+}

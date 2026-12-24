@@ -8,8 +8,8 @@ function boot(){
  finish();home();bootScreen.hidden=false;bootScreen.showModal()
  const messages=['Checking memory…','Mounting project disks…','Starting desktop…','Welcome, Yavuz.']
  $('#startup').textContent=messages[0]
- bootTimers=messages.map((msg,i)=>setTimeout(()=>$('#startup').textContent=msg,i*640))
- bootTimers.push(setTimeout(finish,2600))
+ bootTimers=messages.map((msg,i)=>setTimeout(()=>$('#startup').textContent=msg,i*310))
+ bootTimers.push(setTimeout(()=>{finish();if(!settings.remember)setup(true)},1350))
 }
 $('#skip').onclick=finish
 bootScreen.oncancel=finish

@@ -5,7 +5,7 @@ function terminal(){
  const area=w.querySelector('.content')
  area.innerHTML='<pre></pre><form><label></label><input autofocus autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></form><div class="examples"></div>'
  const input=area.querySelector('input'),out=area.querySelector('pre'),label=area.querySelector('label')
- const cmds=['help','ls','cd','cat','pwd','whoami','hobbies','open','projects','skills','clear','history','date','exit','contact','experience','quack','delft','play']
+ const cmds=['help','ls','cd','cat','pwd','lab','appearance','whoami','hobbies','open','projects','skills','clear','history','date','exit','contact','experience','quack','delft','play']
  const history=[]
  let cwd='',pointer=0,draft=''
  const pages={
@@ -32,7 +32,7 @@ function terminal(){
   history.push(raw);pointer=history.length;draft=''
   write(label.textContent+raw,'#6cf1bd')
   switch(cmd){
-   case 'help':write('ls [path]       list files\ncd projects     change directory (cd .. to return)\ncat <file>      read a file\nopen <name>     launch an app or project, e.g. open keu\nwhoami, hobbies, skills, pwd, history, date, clear, exit\nTab completes names. ↑ ↓ recall commands.\nHidden commands? Ask a duck.');break
+   case 'help':write('ls [path]       list files\ncd projects     change directory (cd .. to return)\ncat <file>      read a file\nopen <name>     launch an app or project, e.g. open keu\nlab, appearance, whoami, hobbies, skills, pwd, history, date, clear, exit\nTab completes names. ↑ ↓ recall commands.\nHidden commands? Ask a duck.');break
    case 'ls':case 'dir':write(dir?names(path).join('   '):'No directory named '+arg);break
    case 'cd':if(!arg||dir)cwd=arg?path:'';else write('No directory named '+arg);break
    case 'pwd':write('/home/yavuz'+(cwd?'/'+cwd:''));break
@@ -43,6 +43,7 @@ function terminal(){
    case 'date':write(new Date().toLocaleString('en-GB',{timeZone:'Europe/Amsterdam'})+' Delft');break
    case 'history':write(history.join('\n'));break
    case 'exit':removeWin(w);return
+   case 'lab':pathLab();return
    case 'hobbies':hobbies();break
    case 'quack':pet();write('Duck mode toggled. Try delft.');break
    case 'delft':unlock('Delft walk');visit(null);return
